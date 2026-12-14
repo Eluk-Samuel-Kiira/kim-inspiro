@@ -29,24 +29,77 @@
     </script>
 
     <style>
-        body { background-image: url('{{ asset('assets/media/auth/bg4.jpg') }}'); }
-        [data-bs-theme="dark"] body { background-image: url('{{ asset('assets/media/auth/bg4-dark.jpg') }}'); }
+        body { background-image: url('{{ asset('assets/media/auth/bg8.jpg') }}'); }
+        [data-bs-theme="dark"] body { background-image: url('{{ asset('assets/media/auth/bg5-dark.jpg') }}'); }
     </style>
 
     <div class="d-flex flex-column flex-root" id="kt_app_root">
         <div class="d-flex flex-column flex-column-fluid flex-lg-row">
 
-            {{-- Left panel --}}
-            <div class="d-flex flex-center w-lg-50 pt-15 pt-lg-0 px-10">
-                <div class="d-flex flex-center flex-lg-start flex-column">
-                    <a href="{{ url('/') }}" class="mb-7">
-                        <img alt="Logo" src="{{ asset('lafab.png') }}" style="height: 100px; width: auto;" />
-                    </a>
-                    <h2 class="text-white fw-normal m-0">
-                        @yield('tagline', 'Lafab Solutions General Accounting Dashboard')
-                    </h2>
-                </div>
+        <style>
+            .ki-brand-lockup {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                text-decoration: none;
+            }
+
+            .ki-auth-logo {
+                height: 40px; /* 70% smaller than 80px */
+                width: auto;
+                display: block;
+                filter: brightness(0) invert(1); /* makes logo white */
+            }
+
+            .ki-brand-word {
+                font-family: 'Lora', Georgia, serif;
+                font-style: italic;
+                font-weight: 700;
+                font-size: clamp(28px, 3.2vw, 40px);
+                line-height: 1;
+                color: #fff; /* white */
+                white-space: nowrap;
+            }
+
+            .ki-auth-tagline {
+                color: #fff; /* white */
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: clamp(15px, 1.4vw, 19px);
+                font-weight: 400;
+                letter-spacing: 0.02em;
+                max-width: 26ch;
+            }
+
+            /* Keep it white in dark mode too */
+            [data-bs-theme="dark"] .ki-brand-word,
+            [data-bs-theme="dark"] .ki-auth-tagline {
+                color: #fff;
+            }
+
+            @media (max-width: 991px) {
+                .ki-auth-logo {
+                    height: 22px;
+                }
+                .ki-brand-word {
+                    font-size: 26px;
+                }
+                .ki-auth-tagline {
+                    font-size: 15px;
+                }
+            }
+        </style>
+        {{-- Left panel --}}
+        <div class="d-flex flex-center w-lg-50 pt-15 pt-lg-0 px-10">
+            <div class="d-flex flex-center flex-lg-start flex-column text-center text-lg-start">
+                <a href="{{ url('/') }}" class="ki-brand-lockup mb-3" aria-label="Kim Inspirations">
+                    <img alt="Kim Inspirations Logo" src="{{ asset('assets/logo.png') }}" class="ki-auth-logo" />
+                    <span class="ki-brand-word">Kim Inspirations</span>
+                </a>
+                <h2 class="ki-auth-tagline fw-normal m-0">
+                    @yield('tagline', 'Because Mental Health Matters...')
+                </h2>
             </div>
+        </div>
 
             {{-- Right panel --}}
             <div class="d-flex flex-column-fluid flex-lg-row-auto justify-content-center justify-content-lg-end p-12 p-lg-20">
