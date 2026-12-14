@@ -1,0 +1,1 @@
+set PATH=C:\xampp85\php;%PATH%
