@@ -12,6 +12,73 @@
 @endsection
 
 @section('content')
+    <!-- Statistic Cards -->
+    <div class="row g-5 g-xl-10 mb-5">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-flush h-xl-100">
+                <div class="card-body pt-5">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex flex-column">
+                            <span class="text-gray-500 fs-7 fw-bold text-uppercase mb-2">Total Bookings</span>
+                            <span class="fs-2x fw-bold text-gray-800" id="statTotal">{{ $stats['total'] }}</span>
+                        </div>
+                        <div class="symbol symbol-50px symbol-circle bg-light-primary">
+                            <i class="ki-duotone ki-calendar-8 fs-2x text-primary"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-flush h-xl-100">
+                <div class="card-body pt-5">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex flex-column">
+                            <span class="text-gray-500 fs-7 fw-bold text-uppercase mb-2">Pending</span>
+                            <span class="fs-2x fw-bold text-gray-800" id="statPending">{{ $stats['pending'] }}</span>
+                        </div>
+                        <div class="symbol symbol-50px symbol-circle bg-light-warning">
+                            <i class="ki-duotone ki-time fs-2x text-warning"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-flush h-xl-100">
+                <div class="card-body pt-5">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex flex-column">
+                            <span class="text-gray-500 fs-7 fw-bold text-uppercase mb-2">Confirmed</span>
+                            <span class="fs-2x fw-bold text-gray-800" id="statConfirmed">{{ $stats['confirmed'] }}</span>
+                        </div>
+                        <div class="symbol symbol-50px symbol-circle bg-light-info">
+                            <i class="ki-duotone ki-check-circle fs-2x text-info"><span class="path1"></span><span class="path2"></span></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-flush h-xl-100">
+                <div class="card-body pt-5">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex flex-column">
+                            <span class="text-gray-500 fs-7 fw-bold text-uppercase mb-2">Completed</span>
+                            <span class="fs-2x fw-bold text-gray-800" id="statCompleted">{{ $stats['completed'] }}</span>
+                        </div>
+                        <div class="symbol symbol-50px symbol-circle bg-light-success">
+                            <i class="ki-duotone ki-check fs-2x text-success"><span class="path1"></span><span class="path2"></span></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="card card-flush">
         <div class="card-header mt-6">
             <div class="card-title">
@@ -33,7 +100,7 @@
                 <span class="badge badge-light-primary fs-7 py-3 px-5" id="totalBadge">0 Bookings</span>
             </div>
         </div>
-        
+
         <div class="card-body pt-0">
             <div id="loadingSpinner" class="text-center py-10">
                 <div class="spinner-border text-primary" role="status"></div>
@@ -148,6 +215,19 @@
         });
     });
 
+    function updateStatsFromData(rows, total) {
+        let pending = 0, confirmed = 0, completed = 0;
+        rows.forEach(b => {
+            if (b.status === 'pending') pending++;
+            if (b.status === 'confirmed') confirmed++;
+            if (b.status === 'completed') completed++;
+        });
+        document.getElementById('statTotal').innerText = total;
+        document.getElementById('statPending').innerText = pending;
+        document.getElementById('statConfirmed').innerText = confirmed;
+        document.getElementById('statCompleted').innerText = completed;
+    }
+
     function loadBookings() {
         document.getElementById('loadingSpinner').classList.remove('d-none');
         document.getElementById('tableContainer').classList.add('d-none');
@@ -167,7 +247,9 @@
             document.getElementById('loadingSpinner').classList.add('d-none');
             document.getElementById('totalBadge').innerText = `${data.total} Bookings`;
 
-            if (data.data.length === 0) {
+            updateStatsFromData(data.data || [], data.total || 0);
+
+            if (!data.data || data.data.length === 0) {
                 document.getElementById('noDataMessage').classList.remove('d-none');
                 return;
             }
@@ -190,7 +272,7 @@
         bookings.forEach(b => {
             bookingsCache[b.id] = b;
             const date = b.preferred_date ? new Date(b.preferred_date).toLocaleDateString() : 'Any date';
-            
+
             let statusBadge = '';
             if (b.status === 'pending') statusBadge = '<span class="badge badge-light-warning">Pending</span>';
             if (b.status === 'confirmed') statusBadge = '<span class="badge badge-light-primary">Confirmed</span>';
@@ -214,12 +296,10 @@
                     <td>${statusBadge}</td>
                     <td class="text-end">
                         <div class="d-inline-flex align-items-center gap-2">
-                            {{-- View Button --}}
                             <button class="btn btn-sm btn-icon btn-light" onclick="viewBooking(${b.id})" title="View Details">
                                 <i class="ki-duotone ki-eye fs-3 text-primary"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
                             </button>
 
-                            {{-- Status Dropdown (Icon Trigger) --}}
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-icon btn-light" type="button" data-bs-toggle="dropdown" title="Change Status">
                                     <i class="ki-duotone ki-arrows-circle fs-3 text-warning"><span class="path1"></span><span class="path2"></span></i>
@@ -232,7 +312,6 @@
                                 </ul>
                             </div>
 
-                            {{-- Delete Button --}}
                             <button class="btn btn-sm btn-icon btn-light" onclick="deleteBooking(${b.id})" title="Delete">
                                 <i class="ki-duotone ki-trash fs-3 text-danger"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
                             </button>

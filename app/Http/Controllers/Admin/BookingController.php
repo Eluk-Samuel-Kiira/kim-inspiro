@@ -10,7 +10,15 @@ class BookingController extends Controller
 {
     public function index()
     {
-        return view('admin.bookings.index');
+        $stats = [
+            'total'     => Booking::count(),
+            'pending'   => Booking::where('status', 'pending')->count(),
+            'confirmed' => Booking::where('status', 'confirmed')->count(),
+            'completed' => Booking::where('status', 'completed')->count(),
+            'cancelled' => Booking::where('status', 'cancelled')->count(),
+        ];
+
+        return view('admin.bookings.index', compact('stats'));
     }
 
     public function data(Request $request)
@@ -23,7 +31,7 @@ class BookingController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%")
@@ -33,16 +41,27 @@ class BookingController extends Controller
 
         $bookings = $query->orderBy('created_at', 'desc')->paginate(15);
 
-        return response()->json($bookings);
+        return response()->json([
+            'data'         => $bookings->items(),
+            'current_page' => $bookings->currentPage(),
+            'last_page'    => $bookings->lastPage(),
+            'from'         => $bookings->firstItem(),
+            'to'           => $bookings->lastItem(),
+            'total'        => $bookings->total(),
+            'prev_page_url'=> $bookings->previousPageUrl(),
+            'next_page_url'=> $bookings->nextPageUrl(),
+        ]);
     }
 
     public function updateStatus(Request $request, Booking $booking)
     {
         $request->validate(['status' => 'required|in:pending,confirmed,completed,cancelled']);
-        
         $booking->update(['status' => $request->status]);
-        
-        return response()->json(['success' => true, 'message' => 'Booking status updated to ' . ucfirst($request->status)]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Booking status updated to ' . ucfirst($request->status),
+        ]);
     }
 
     public function destroy(Booking $booking)
