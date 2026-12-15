@@ -728,21 +728,21 @@
       </div>
     </div>
   </section>
+
   <style>
     .contact {
       position: relative;
-      min-height: 90vh;
       display: grid;
       place-items: center;
       text-align: center;
-      padding: 12vh 5vw;
+      padding: 10vh 5vw 4vh;
     }
 
     .contact-inner {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4.5vh;              /* ← spacing between the two blocks */
+      gap: 4vh;
       width: 100%;
       max-width: 900px;
     }
@@ -758,35 +758,65 @@
     }
 
     .contact-brand-wrap {
-      margin-top: 2vh;
+      margin-top: 1vh;
+      margin-bottom: 0;
     }
 
     .contact-brand {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 20px !important;      /* desktop gap between logo & text */
     }
 
     .contact-brand .logo-mark {
       height: 96px;
+      width: auto;
+      margin: 0 !important;
     }
 
     .contact-brand .brand-word {
       font-size: clamp(32px, 4vw, 52px);
+      line-height: 1;
+      margin: 0 !important;      /* removed negative margin */
+    }
+
+    @media (max-width: 640px) {
+      .contact {
+        padding: 8vh 5vw 2vh;
+      }
+
+      .contact-inner {
+        gap: 3vh;
+      }
+
+      .contact-brand {
+        gap: 14px !important;    /* visible gap on mobile too */
+      }
+
+      .contact-brand .logo-mark {
+        height: 56px;            /* was 96px — too big on phones */
+      }
+
+      .contact-brand .brand-word {
+        font-size: clamp(22px, 6vw, 28px);
+        margin: 0 !important;    /* removed margin-left: -6px */
+      }
+    }
+
+    footer {
+      padding-top: 12px;
+      padding-bottom: 24px;
     }
   </style>
 
   <footer>
     <div class="footer-brand">
-      {{-- 
-      <a href="#hero" class="brand-lockup" aria-label="Kim Inspirations">
-        <img class="logo-mark logo-c" src="{{ asset('assets/logo.png') }}" alt="Kim Inspirations Logo">
-        <span class="brand-word" style="font-size: 20px;">Kim Inspirations</span>
-      </a>
-      --}}
       <span class="footer-copy">© {{ date('Y') }} Kim Inspirations. All rights reserved.</span>
     </div>
     <div>{{ $footerTagline }}</div>
   </footer>
+
 </main>
 
 {{-- Booking Modal --}}
