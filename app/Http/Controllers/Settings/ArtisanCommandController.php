@@ -38,7 +38,7 @@ class ArtisanCommandController extends Controller
         // 'db:seed --class=PaymentSourceSeeder'     => 'Marzpay Seeders',
         // 'db:seed --class=ServiceSeeder'     => 'Service Seeders',
         // 'db:seed --class=ServicePriceSeeder'     => 'ServicePrice',
-        // 'db:seed --class=SocialMediaPlatformSeeder'     => 'Social Media Seeders',
+        'db:seed --class=WebsiteContentSeeder'     => 'Social Media Seeders',
         // 'migrate:fresh --seed' => '⚠️ DANGER: Migrate and Seed fresh (force required)',
     ];
 
