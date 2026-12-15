@@ -709,29 +709,80 @@
   @endif
 
   <section class="contact" id="contact">
-    <div>
-      <a href="#hero" class="brand-lockup contact-brand" aria-label="Kim Inspirations">
-        <img class="logo-mark logo-c" src="{{ asset('assets/logo.png') }}" alt="Kim Inspirations Logo">
-        <span class="brand-word">Kim Inspirations</span>
-      </a>
+    <div class="contact-inner">
+      <div class="contact-cta">
+        <h2 class="split">{!! $ctaRendered !!}</h2>
+        <div class="links">
+          <button type="button" class="btn solid mag" data-open-booking>{{ $heroBtnPri }}</button>
+          <a class="mag" href="tel:{{ $telPhone }}">{{ $contactPhone }}</a>
+          <a class="mag" href="https://wa.me/{{ $waPhone }}" rel="noopener">WhatsApp {{ $contactWhatsApp }}</a>
+          <a class="mag" href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
+        </div>
+      </div>
 
-      <h2 class="split">{!! $ctaRendered !!}</h2>
-
-      <div class="links">
-        <button type="button" class="btn solid mag" data-open-booking>{{ $heroBtnPri }}</button>
-        <a class="mag" href="tel:{{ $telPhone }}">{{ $contactPhone }}</a>
-        <a class="mag" href="https://wa.me/{{ $waPhone }}" rel="noopener">WhatsApp {{ $contactWhatsApp }}</a>
-        <a class="mag" href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
+      <div class="contact-brand-wrap">
+        <a href="#hero" class="brand-lockup contact-brand" aria-label="Kim Inspirations">
+          <img class="logo-mark logo-c" src="{{ asset('assets/logo.png') }}" alt="Kim Inspirations Logo">
+          <span class="brand-word">Kim Inspirations</span>
+        </a>
       </div>
     </div>
   </section>
+  <style>
+    .contact {
+      position: relative;
+      min-height: 90vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12vh 5vw;
+    }
+
+    .contact-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4.5vh;              /* ← spacing between the two blocks */
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .contact-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .contact-cta .links {
+      margin-top: 4vh;
+    }
+
+    .contact-brand-wrap {
+      margin-top: 2vh;
+    }
+
+    .contact-brand {
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .contact-brand .logo-mark {
+      height: 96px;
+    }
+
+    .contact-brand .brand-word {
+      font-size: clamp(32px, 4vw, 52px);
+    }
+  </style>
 
   <footer>
     <div class="footer-brand">
+      {{-- 
       <a href="#hero" class="brand-lockup" aria-label="Kim Inspirations">
         <img class="logo-mark logo-c" src="{{ asset('assets/logo.png') }}" alt="Kim Inspirations Logo">
         <span class="brand-word" style="font-size: 20px;">Kim Inspirations</span>
       </a>
+      --}}
       <span class="footer-copy">© {{ date('Y') }} Kim Inspirations. All rights reserved.</span>
     </div>
     <div>{{ $footerTagline }}</div>
