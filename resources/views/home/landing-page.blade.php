@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{ $settings['meta_description'] ?? 'Kim Inspirations is a mental health and wellbeing consultancy promoting emotional, psychological and social wellbeing.' }}">
 <meta name="theme-color" content="#5C2254">
-<title>Kim Inspirations · Because Mental Health Matters</title>
+<title>Kim Inspirations · {{ $settings['footer_tagline'] ?? 'Because Mental Health Matters.' }}</title>
 <link rel="shortcut icon" href="{{ asset('favicon.png') }}" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,6 @@
   }
   .skip:focus { top: 12px; }
 
-  /* Subtle scanline overlay (3%) */
   body::after {
     content: "";
     position: fixed; inset: 0; z-index: 60; pointer-events: none;
@@ -60,7 +59,7 @@
   }
 
   /* =========================================================
-     2. CUSTOM CURSOR (fine pointers only, enabled by JS via .has-cursor)
+     2. CUSTOM CURSOR
      ========================================================= */
   .cur, .cur-r {
     position: fixed; left: 0; top: 0; pointer-events: none; z-index: 300;
@@ -74,14 +73,6 @@
   .cur-r.big { width: 72px; height: 72px; background: rgba(25, 195, 209, .12); border-color: var(--glitch); }
   .cur-r.hold { width: 28px; height: 28px; background: rgba(180, 92, 158, .25); }
 
-  .has-cursor .cur, .has-cursor .cur-r { display: block; }
-  .has-cursor body, .has-cursor a, .has-cursor button, .has-cursor .card,
-  .has-cursor .pin, .has-cursor .t-card, .has-cursor .person { cursor: none; }
-  /* While the modal is open, give the real pointer back (text inputs need it) */
-  .has-cursor body.modal-open, .has-cursor body.modal-open * { cursor: auto; }
-  .has-cursor body.modal-open button, .has-cursor body.modal-open select { cursor: pointer; }
-  body.modal-open .cur, body.modal-open .cur-r { display: none !important; }
-  body.hold { cursor: grabbing; }
 
   .ripple {
     position: fixed; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%;
@@ -91,18 +82,63 @@
   @keyframes rip { to { transform: translate(-50%, -50%) scale(9); opacity: 0; } }
 
   /* =========================================================
-     3. STAGE (WebGL) & ESTHER
+     3. STAGE & DYNAMIC HERO MEMBER
      ========================================================= */
   #stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
   .no-webgl #stage { display: none; }
 
   #esther-wrap {
     position: fixed; right: 4vw; bottom: 0; height: 92vh; z-index: 2;
-    perspective: 1400px; pointer-events: none;
-    opacity: 0; /* revealed by JS (avoids FOUC) */
+    perspective: 1400px; pointer-events: none; opacity: 0;
+    display: flex; align-items: flex-end;
   }
   .tilt { height: 100%; will-change: transform, opacity; transform-style: preserve-3d; }
   #esther { height: 100%; width: auto; display: block; filter: drop-shadow(0 40px 60px rgba(42, 15, 39, .35)); }
+
+  /* Dynamic member caption beside the hero figure */
+  .hero-member-meta {
+    position: absolute;
+    right: calc(100% + 24px);
+    bottom: 16vh;
+    width: 230px;
+    text-align: right;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .hero-member-meta.ready {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-member-meta .role-line {
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--berry);
+    min-height: 1.4em;
+    line-height: 1.4;
+  }
+  .hero-member-meta .name-line {
+    margin-top: 6px;
+    font-family: var(--brand);
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.15;
+    color: var(--plum-deep);
+    min-height: 1.3em;
+  }
+  .hero-member-meta .caret {
+    display: inline-block;
+    width: .06em;
+    height: .85em;
+    background: var(--berry);
+    margin-left: .1em;
+    vertical-align: -.05em;
+    animation: blink 1s steps(1) infinite;
+  }
 
   @keyframes gl {
     0%   { clip-path: inset(12% 0 68% 0); transform: translateX(-14px); filter: drop-shadow(8px 0 0 rgba(25, 195, 209, .85)) drop-shadow(-8px 0 0 rgba(180, 92, 158, .85)); }
@@ -341,7 +377,7 @@
   }
   footer .footer-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   footer .brand-lockup { gap: 8px; }
-  footer .brand-lockup .logo-mark { height: 40px; }
+  footer .brand-lockup .logo-mark { height: 50px; }
   footer .footer-copy { font-size: 13px; color: #7A6B85; }
   .mag { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
 
@@ -400,6 +436,10 @@
   /* =========================================================
      11. RESPONSIVE
      ========================================================= */
+  @media (max-width: 1100px) {
+    .hero-member-meta { display: none; }
+  }
+
   @media (max-width: 980px) {
     .panel .box { width: 84%; }
     .vwrap { grid-template-columns: 1fr; gap: 30px; }
@@ -449,33 +489,105 @@
 <body>
 
 @php
+  // --- Dynamic values with safe defaults ---
   $heroHeadline = $settings['hero_headline'] ?? "Because mental\nhealth matters...";
-  $heroLabel = trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('/<br\s*\/?>/i', ' ', $heroHeadline))));
+  $heroLabel    = trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('/<br\s*\/?>/i', ' ', $heroHeadline))));
+
+  $heroSubtext  = $settings['hero_subtext'] ?? 'Mental health & wellbeing';
+  $heroBtnPri   = $settings['hero_btn_primary'] ?? 'Book Now';
+  $heroBtnSec   = $settings['hero_btn_secondary'] ?? 'Our services';
+
+  $phase1 = $settings['hero_phase_1'] ?? 'Stress scatters the mind.';
+  $phase2 = $settings['hero_phase_2'] ?? 'Awareness gathers the pieces.';
+  $phase3 = $settings['hero_phase_3'] ?? 'Support brings it into shape.';
+  $phase4 = $settings['hero_phase_4'] ?? 'Balance: a mind at ease.';
+
+  $heartbeatLabel = $settings['heartbeat_label'] ?? 'Our heartbeat';
+  $heartbeatTitle = $settings['heartbeat_title'] ?? 'Promoting mental wellbeing, inspiring healthier lives.';
+  $heartbeatDesc  = $settings['heartbeat_description'] ?? 'Kim Inspirations is a mental health and wellbeing consultancy committed to promoting emotional, psychological and social wellbeing among individuals, organisations and communities.';
+
+  $approachLabel = $settings['approach_label'] ?? 'Our approach';
+  $approachTitle = $settings['approach_title'] ?? 'Awareness. Prevention. Support. Empowerment.';
+  $approachDesc  = $settings['approach_description'] ?? '<p>Four principles that guide every programme we design, from the first conversation to lasting resilience.</p>';
+
+  $servicesTitle = $settings['services_title'] ?? 'What we do';
+  $servicesHint  = $settings['services_hint'] ?? 'Scroll to deal the next card';
+
+  $teamTitle = $settings['team_title'] ?? 'The people behind the work';
+
+  $voicesLabel   = $settings['voices_label'] ?? 'Voices';
+  $voicesTitle   = $settings['voices_title'] ?? 'Healthier minds, in their own words.';
+  $voicesCaption = $settings['voices_caption'] ?? 'Tap a face to hear their story';
+
+  $ctaHeadlineRaw = $settings['cta_headline'] ?? "Let's create healthier minds and better lives together.";
+  $ctaHeadline    = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($ctaHeadlineRaw), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+  $ctaHighlight = $settings['cta_highlight'] ?? 'better lives';
+  $ctaHighlight = trim(strip_tags($ctaHighlight));
+
+  // Final CTA — render editor content as-is (untouched)
+  $ctaHeadline = $settings['cta_headline'] ?? "Let's create healthier minds and better lives together.";
+  $ctaHighlight = trim((string) ($settings['cta_highlight'] ?? 'better lives'));
+
+  $ctaRendered = $ctaHeadline;
+  if ($ctaHighlight !== '' && stripos($ctaRendered, '<em>') === false) {
+      $ctaRendered = str_ireplace($ctaHighlight, '<em>' . $ctaHighlight . '</em>', $ctaRendered);
+  }
+
+  $footerTagline = $settings['footer_tagline'] ?? 'Because Mental Health Matters.';
+
+  $contactPhone    = $settings['contact_phone'] ?? '+256 751 805 111';
+  $contactWhatsApp = $settings['contact_whatsapp'] ?? '+256 785 299 824';
+  $contactEmail    = $settings['contact_email'] ?? 'benkconsult@gmail.com';
+
+  $telPhone   = str_replace(' ', '', $contactPhone);
+  $waPhone    = str_replace([' ', '+'], '', $contactWhatsApp);
+
+  // --- Dynamic Hero Member (Business Support Officer) ---
+  $heroMember = $heroMember ?? $team->first(function ($m) {
+      return stripos($m->role, 'business support') !== false
+          || stripos($m->role, 'support officer') !== false;
+  }) ?? $team->first();
+
+  $heroPhoto = null;
+  if ($heroMember && $heroMember->image_path) {
+      $heroPhoto = str_starts_with($heroMember->image_path, 'team/')
+          ? asset('storage/' . $heroMember->image_path)
+          : asset($heroMember->image_path);
+  }
 @endphp
 
 <a class="skip" href="#story">Skip to content</a>
 
-<div class="cur" id="cur" aria-hidden="true"></div>
-<div class="cur-r" id="curR" aria-hidden="true"></div>
 
-{{-- Reusable header: logo + Kim Inspirations lockup, switches to dark mode over Team --}}
+{{-- Reusable header: logo + Kim Inspirations lockup --}}
 @include('layouts.partials.site-header')
 
 <div id="stage" aria-hidden="true"></div>
+
 <div id="esther-wrap" aria-hidden="true">
+  @if($heroMember)
+    <div class="hero-member-meta" id="heroMemberMeta">
+      <div class="role-line" id="heroMemberRole" data-text="Our {{ $heroMember->role }}"></div>
+      <div class="name-line" id="heroMemberName" data-text="{{ $heroMember->name }}"></div>
+    </div>
+  @endif
   <div class="tilt" id="tilt">
-    <img id="esther" src="{{ asset('assets/esther.png') }}" alt="" onerror="this.closest('#esther-wrap').remove()">
+    <img id="esther"
+         src="{{ $heroPhoto ?? asset('assets/esther.png') }}"
+         alt="{{ $heroMember->name ?? 'Kim Inspirations Team' }}"
+         onerror="this.closest('#esther-wrap').remove()">
   </div>
 </div>
 
 <section class="hero" id="hero">
   <div class="hero-inner">
     <h1 id="headline" aria-label="{{ $heroLabel }}"></h1>
-    <div class="tag"><span class="brand">Kim Inspirations</span> · {{ $settings['hero_subtext'] ?? 'Mental health & wellbeing' }}</div>
-    <div class="phase" id="phase" aria-live="off">Stress scatters the mind.</div>
+    <div class="tag">{{ $heroSubtext }}</div>
+    <div class="phase" id="phase" aria-live="off">{{ $phase1 }}</div>
     <div class="cta">
-      <button type="button" class="btn solid mag" data-open-booking>Book Now</button>
-      <a class="btn mag" href="#services">Our services</a>
+      <button type="button" class="btn solid mag" data-open-booking>{{ $heroBtnPri }}</button>
+      <a class="btn mag" href="#services">{{ $heroBtnSec }}</a>
     </div>
     <div class="hint">Scroll · move · press and hold</div>
   </div>
@@ -484,28 +596,28 @@
 <main class="story" id="story">
   <section class="panel">
     <div class="box">
-      <div class="label">Our heartbeat</div>
-      <h2 class="split">Promoting mental wellbeing, inspiring healthier lives.</h2>
+      <div class="label">{{ $heartbeatLabel }}</div>
+      <h2 class="split">{{ $heartbeatTitle }}</h2>
       <svg class="ecg" id="ecg" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 45 L180 45 L200 45 L215 10 L230 80 L245 45 L400 45 L420 45 L436 6 L452 84 L468 45 L620 45 L640 45 L650 38 L670 47 L690 43 L1000 43"/>
       </svg>
-      <p class="split"><span class="brand">Kim Inspirations</span> is a mental health and wellbeing consultancy committed to promoting emotional, psychological and social wellbeing among individuals, organisations and communities.</p>
+      <p class="split">{!! $heartbeatDesc !!}</p>
     </div>
   </section>
 
   <section class="panel">
     <div class="box">
-      <div class="label">Our approach</div>
-      <h2 class="split">{{ $settings['approach_title'] ?? 'Awareness. Prevention. Support. Empowerment.' }}</h2>
+      <div class="label">{{ $approachLabel }}</div>
+      <h2 class="split">{{ $approachTitle }}</h2>
       <div class="split">
-        {!! $settings['approach_description'] ?? '<p>Four principles that guide every programme we design, from the first conversation to lasting resilience.</p>' !!}
+        {!! $approachDesc !!}
       </div>
     </div>
   </section>
 
   <section class="services" id="services">
     <div class="svc">
-      <h2 class="split">What we do</h2>
+      <h2 class="split">{{ $servicesTitle }}</h2>
       <div class="deck">
         @foreach($services as $index => $service)
           <article class="card {{ $service->theme === 'purple' ? 'purple' : '' }}">
@@ -528,16 +640,15 @@
         @foreach($services as $index => $service)
           <i class="{{ $index === 0 ? 'on' : '' }}"></i>
         @endforeach
-        <span>Scroll to deal the next card</span>
+        <span>{{ $servicesHint }}</span>
       </div>
     </div>
   </section>
 
   <section class="team" id="team">
     <img class="wm" src="{{ asset('assets/kim_logo_circle_slogan_lora_white.png') }}" alt="">
-    <h2 class="split">The people behind the work</h2>
+    <h2 class="split">{{ $teamTitle }}</h2>
     <div class="people">
-      {{-- Strict dedupe: one card per unique member name --}}
       @foreach($team->unique(fn ($m) => mb_strtolower(trim($m->name)))->values() as $member)
         <div class="person" data-tilt>
           <div class="photo">
@@ -567,7 +678,6 @@
           @php $total = max($testimonials->count(), 1); @endphp
           @foreach($testimonials as $index => $testimonial)
             @php
-              // Keep every pin safely inside the photo bounds (10–90%)
               $left = $total > 1 ? 14 + ($index * (72 / ($total - 1))) : 50;
               $top  = 38 + ($index % 2 === 0 ? -8 : 8) + (($index % 3) * 4);
               $left = max(10, min(90, $left));
@@ -581,12 +691,12 @@
             </button>
           @endforeach
         </div>
-        <div class="vcap">Tap a face to hear their story</div>
+        <div class="vcap">{{ $voicesCaption }}</div>
       </div>
 
       <div class="vright">
-        <div class="label">Voices</div>
-        <h2 class="split">Healthier minds, in their own words.</h2>
+        <div class="label">{{ $voicesLabel }}</div>
+        <h2 class="split">{{ $voicesTitle }}</h2>
         <div class="vdeck" id="vdeck" role="group" aria-roledescription="carousel" aria-label="Client testimonials"></div>
         <div class="vctl">
           <button type="button" id="vprev" aria-label="Previous testimonial">←</button>
@@ -605,19 +715,13 @@
         <span class="brand-word">Kim Inspirations</span>
       </a>
 
-      <h2 class="split">Let's create healthier minds and <em>better lives</em> together.</h2>
+      <h2 class="split">{!! $ctaRendered !!}</h2>
 
       <div class="links">
-        <button type="button" class="btn solid mag" data-open-booking>Book Now</button>
-        <a class="mag" href="tel:{{ str_replace(' ', '', $settings['contact_phone'] ?? '+256751805111') }}">
-          {{ $settings['contact_phone'] ?? '0751 805 111' }}
-        </a>
-        <a class="mag" href="https://wa.me/{{ str_replace([' ', '+'], '', $settings['contact_whatsapp'] ?? '256785299824') }}" rel="noopener">
-          WhatsApp {{ $settings['contact_whatsapp'] ?? '0785 299 824' }}
-        </a>
-        <a class="mag" href="mailto:{{ $settings['contact_email'] ?? 'benkconsult@gmail.com' }}">
-          {{ $settings['contact_email'] ?? 'benkconsult@gmail.com' }}
-        </a>
+        <button type="button" class="btn solid mag" data-open-booking>{{ $heroBtnPri }}</button>
+        <a class="mag" href="tel:{{ $telPhone }}">{{ $contactPhone }}</a>
+        <a class="mag" href="https://wa.me/{{ $waPhone }}" rel="noopener">WhatsApp {{ $contactWhatsApp }}</a>
+        <a class="mag" href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
       </div>
     </div>
   </section>
@@ -630,7 +734,7 @@
       </a>
       <span class="footer-copy">© {{ date('Y') }} Kim Inspirations. All rights reserved.</span>
     </div>
-    <div>Because Mental Health Matters.</div>
+    <div>{{ $footerTagline }}</div>
   </footer>
 </main>
 
@@ -647,7 +751,6 @@
 
     <form id="bookingForm" class="booking-form" novalidate>
       @csrf
-      {{-- Honeypot: real people never see or fill this --}}
       <div class="hp" aria-hidden="true">
         <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
       </div>
@@ -728,10 +831,10 @@
     field:   { maxDPR: 2 },
     quality: { slowFrameSec: 0.034, slowFramesToDegrade: 45 },
     phases:  [
-      [0,   'Stress scatters the mind.'],
-      [.35, 'Awareness gathers the pieces.'],
-      [.65, 'Support brings it into shape.'],
-      [.9,  'Balance: a mind at ease.']
+      [0,   @json($phase1)],
+      [.35, @json($phase2)],
+      [.65, @json($phase3)],
+      [.9,  @json($phase4)]
     ],
     carousel: { autoMs: 6500, idleMs: 9000, swipePx: 40 },
     hoverSelector: 'a,button,.card,.pin,.t-card,.person,[role="button"]'
@@ -756,15 +859,13 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => ESC[ch]);
   const now = (function () { const t0 = performance.now(); return () => (performance.now() - t0) / 1000; })();
 
-  if (ENV.CURSOR) document.documentElement.classList.add('has-cursor');
 
-  /* Shared mutable state (no per-frame allocation) */
   const S = {
     hp: 0, prevHp: 0, lastY: scrollY,
     gl: 0, calm: 0,
-    mx: 0, my: 0,                 // -1..1 pointer (for Esther tracking)
-    tx: 9, ty: 9,                 // target pointer in clip space (shader)
-    smx: 9, smy: 9,               // smoothed pointer for shader
+    mx: 0, my: 0,
+    tx: 9, ty: 9,
+    smx: 9, smy: 9,
     clickAt: -99, holdT: 0, holdA: 0,
     px: innerWidth / 2, py: innerHeight / 2, rx: innerWidth / 2, ry: innerHeight / 2,
     lx: 0, ly: 0, releaseTimer: 0
@@ -814,9 +915,54 @@
   })();
 
   /* =========================================================
-     4. 3D BACKGROUND  (flowing silk shader)
-     Returns null when WebGL or three.js is unavailable; the CSS
-     radial-gradient background then stands in.
+     3b. HERO MEMBER CAPTION TYPEWRITER
+     ========================================================= */
+  (function heroMemberTypewriter() {
+    const meta = document.getElementById('heroMemberMeta');
+    const roleEl = document.getElementById('heroMemberRole');
+    const nameEl = document.getElementById('heroMemberName');
+    if (!meta || !roleEl || !nameEl) return;
+
+    const ROLE = roleEl.dataset.text || '';
+    const NAME = nameEl.dataset.text || '';
+
+    function typeInto(el, text, speed, done) {
+      let i = 0;
+      el.innerHTML = '<i class="caret" aria-hidden="true"></i>';
+      const step = () => {
+        if (i < text.length) {
+          el.innerHTML = esc(text.slice(0, ++i)) + '<i class="caret" aria-hidden="true"></i>';
+          setTimeout(step, speed);
+        } else if (done) {
+          done();
+        }
+      };
+      if (ENV.RM) { el.textContent = text; if (done) done(); return; }
+      step();
+    }
+
+    if (ENV.RM) {
+      meta.classList.add('ready');
+      roleEl.textContent = ROLE;
+      nameEl.textContent = NAME;
+      return;
+    }
+
+    setTimeout(() => {
+      meta.classList.add('ready');
+      typeInto(roleEl, ROLE, 45, () => {
+        typeInto(nameEl, NAME, 65, () => {
+          setTimeout(() => {
+            roleEl.querySelector('.caret')?.remove();
+            nameEl.querySelector('.caret')?.remove();
+          }, 3000);
+        });
+      });
+    }, 900);
+  })();
+
+  /* =========================================================
+     4. 3D BACKGROUND (flowing silk shader)
      ========================================================= */
   const field = (function createField() {
     if (typeof THREE === 'undefined') return null;
@@ -853,8 +999,6 @@
       varying vec2 vUv;
       void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 
-    /* Silk: a domain-warped wave height field, lit like fabric (diffuse + sheen)
-       with fine thread lines. Scroll travels down the cloth and shifts the palette. */
     const FS = `
       precision highp float;
       uniform float uTime,uCalm,uGl,uHold,uProg,uAsp,uClickT;
@@ -874,22 +1018,18 @@
         vec2 ps=(vUv-.5)*vec2(uAsp,1.)*2.;
         vec2 p=ps;
 
-        /* scroll: travel down and slowly turn the cloth */
         float ang=uProg*.9, ca=cos(ang), sa=sin(ang);
         p.y+=uProg*2.4;
         p=mat2(ca,-sa,sa,ca)*p;
 
-        /* cursor: soft well that bends the folds */
         vec2 m=uMouse*vec2(uAsp,1.);
         float near=exp(-dot(ps-m,ps-m)*2.2);
         p+=normalize(ps-m+vec2(.0001))*near*.12;
 
-        /* click: ring that ripples through the fabric */
         vec2 q=ps-uClick*vec2(uAsp,1.);
         float ring=exp(-pow((length(q)-uClickT*1.6)/.12,2.))*(1.-smoothstep(0.,1.4,uClickT));
         p+=normalize(q+vec2(.0001))*ring*.15;
 
-        /* fast scroll / card hover: faint horizontal slip */
         float row=floor(ps.y*28.);
         float r=hash(row+floor(uTime*14.));
         p.x+=step(.82,r)*(r-.82)*uGl*1.2*(fract(row*.37)>.5?1.:-1.);
@@ -946,7 +1086,6 @@
         U.uAsp.value = innerWidth / innerHeight;
         maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       },
-      /* Adaptive quality: render the silk at a lower resolution when frames run slow */
       degrade() {
         if (level >= 2) return;
         level++;
@@ -974,7 +1113,6 @@
     }
   }
 
-  /* Unified scroll reader: updates classes and shared state */
   function read() {
     S.hp = clamp(-hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight), 0, 1);
 
@@ -1018,7 +1156,6 @@
     }, 120);
   }, { passive: true });
 
-  /* Pointer interactions: skipped entirely under reduced motion */
   if (!ENV.RM) {
     const inModal = e => !!(e.target.closest && e.target.closest('.booking-modal-backdrop'));
 
@@ -1063,21 +1200,13 @@
     addEventListener('pointerup', release);
     addEventListener('pointercancel', release);
 
-    /* Kick a glitch on first paint and periodically while visible */
     setTimeout(() => kick(1), 500);
     setInterval(() => { if (!document.hidden) kick(.5); }, 5200);
 
-    /* Card hover → subtle silk glitch */
     $$('.card').forEach(el => el.addEventListener('pointerenter', () => kick(.55)));
 
-    /* Cursor ring: grows over interactive elements (delegated, no per-frame query) */
-    if (ENV.CURSOR) {
-      document.addEventListener('pointerover', e => {
-        curR.classList.toggle('big', !!(e.target.closest && e.target.closest(CONFIG.hoverSelector)));
-      });
-    }
 
-    /* Magnetic buttons */
+
     if (ENV.FINE) {
       $$('.mag').forEach(el => {
         el.addEventListener('pointermove', e => {
@@ -1088,7 +1217,6 @@
       });
     }
 
-    /* 3D tilt cards */
     $$('[data-tilt]').forEach(el => {
       el.addEventListener('pointermove', e => {
         const r = el.getBoundingClientRect();
@@ -1106,7 +1234,6 @@
   let lastFilter = '', lastOpacity = '', slow = 0;
 
   function step(t, dt) {
-    /* Calm: eased scroll progress. Reduced motion → static calm field. */
     const calmTarget = ENV.RM ? 1 : ease(clamp((S.hp - .1) / .8, 0, 1));
     S.calm += (calmTarget - S.calm) * (ENV.RM ? 1 : .05);
     S.holdA += (S.holdT - S.holdA) * .08;
@@ -1116,15 +1243,7 @@
 
     if (field) field.draw(t);
 
-    if (ENV.CURSOR) {
-      S.rx += (S.px - S.rx) * .18;
-      S.ry += (S.py - S.ry) * .18;
-      cur.style.transform = `translate(${S.px}px,${S.py}px) translate(-50%,-50%)`;
-      curR.style.transform = `translate(${S.rx}px,${S.ry}px) translate(-50%,-50%)`;
-      curR.classList.toggle('hold', S.holdT > .5);
-    }
 
-    /* Esther: swings in, tracks cursor, then recedes / rotates / blurs / dissolves */
     if (wrap && wrap.isConnected) {
       const intro = ENV.RM ? 1 : ease(clamp((t - .3) / 1.6, 0, 1));
       const h = ease(S.hp);
@@ -1148,7 +1267,6 @@
 
     dealServices();
 
-    /* Adaptive quality */
     if (field && dt > 0 && dt < .5) {
       slow = dt > CONFIG.quality.slowFrameSec ? slow + 1 : Math.max(0, slow - 1);
       if (slow > CONFIG.quality.slowFramesToDegrade) { field.degrade(); slow = 0; }
@@ -1275,7 +1393,6 @@
       a.setAttribute('aria-roledescription', 'slide');
       a.setAttribute('aria-label', (i + 1) + ' of ' + totalT);
       a.innerHTML = '<div class="qm" aria-hidden="true">&ldquo;</div><blockquote></blockquote><div class="who"><strong></strong><span></span></div>';
-      /* textContent: admin-entered quotes can never inject markup */
       a.querySelector('blockquote').textContent = t.q;
       a.querySelector('strong').textContent = t.n;
       a.querySelector('.who span').textContent = t.r;
@@ -1291,7 +1408,7 @@
     if (!tc.length) return;
     const sx = tc[0].offsetWidth * (innerWidth < 860 ? .4 : .42);
     tc.forEach((c, i) => {
-      let o = ((i - va) % totalT + totalT) % totalT;   // dynamic modulo loop
+      let o = ((i - va) % totalT + totalT) % totalT;
       if (o > totalT / 2) o -= totalT;
       const a = Math.abs(o);
       c.style.transform = `translateX(calc(-50% + ${o * sx}px)) translateZ(${-a * 120}px) rotateY(${-o * 30}deg) scale(${1 - a * .07})`;
@@ -1328,7 +1445,6 @@
       if (e.key === 'ArrowLeft') vgo(va - 1, true);
     });
 
-    /* Touch swipe + hover pause */
     let sx0 = null;
     vd.addEventListener('pointerdown', e => { sx0 = e.clientX; vhover = true; });
     vd.addEventListener('pointerup', e => {
@@ -1343,7 +1459,6 @@
     vd.addEventListener('mouseenter', () => { vhover = true; });
     vd.addEventListener('mouseleave', () => { vhover = false; });
 
-    /* Only auto-advance while the section is on screen */
     new IntersectionObserver(es => { vvisible = es[0].isIntersecting; }, { threshold: .2 }).observe($('#voices'));
 
     if (!ENV.RM) {
@@ -1368,7 +1483,6 @@
     const dateInput = $('#preferred_date');
     let lastFocus = null, toastTimer = 0;
 
-    /* Min date = today in the visitor's own timezone */
     if (dateInput) {
       const d = new Date();
       dateInput.min = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1431,7 +1545,7 @@
     document.addEventListener('keydown', e => {
       if (!backdrop.classList.contains('open')) return;
       if (e.key === 'Escape') { close(); return; }
-      if (e.key === 'Tab') {                       // focus trap
+      if (e.key === 'Tab') {
         const f = focusables();
         if (!f.length) return;
         const first = f[0], last = f[f.length - 1];

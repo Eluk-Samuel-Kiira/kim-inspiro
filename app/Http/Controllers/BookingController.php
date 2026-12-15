@@ -79,7 +79,13 @@ class BookingController extends Controller
             ->unique(fn ($m) => mb_strtolower(trim($m->name)))
             ->values();
 
-        return view('home.landing-page', compact('settings', 'services', 'team', 'testimonials'));
+            // Pick the Business Support Officer for the hero figure, fallback to the first active team member
+        $heroMember = $team->first(function ($m) {
+            return stripos($m->role, 'business support') !== false
+                || stripos($m->role, 'support officer') !== false;
+        }) ?? $team->first();
+
+        return view('home.landing-page', compact('settings', 'services', 'team', 'testimonials', 'heroMember'));
     }
 
     private function notifyAdmins(Booking $booking): void

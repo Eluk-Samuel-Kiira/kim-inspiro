@@ -41,6 +41,11 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 // Public Route (For the website form)
 Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 
+use App\Http\Controllers\Settings\{ArtisanCommandController };
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/artisan',       [ArtisanCommandController::class, 'index'])->name('artisan.index');
+    Route::post('/artisan/run',  [ArtisanCommandController::class, 'run'])->name('artisan.run');
+});
 
 // Admin Routes
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {

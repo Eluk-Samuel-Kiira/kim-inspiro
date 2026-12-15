@@ -20,13 +20,12 @@ class TeamMemberController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'role' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Max 2MB
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         try {
             $imagePath = null;
             if ($request->hasFile('image')) {
-                // Store in storage/app/public/team
                 $imagePath = $request->file('image')->store('team', 'public');
             }
 
@@ -55,12 +54,17 @@ class TeamMemberController extends Controller
         try {
             $imagePath = $team->image_path;
 
-            if ($request->hasFile('image')) {
-                // Delete old image if it exists
+            if ($request->boolean('remove_image')) {
                 if ($team->image_path && Storage::disk('public')->exists($team->image_path)) {
                     Storage::disk('public')->delete($team->image_path);
                 }
-                // Store new image
+                $imagePath = null;
+            }
+
+            if ($request->hasFile('image')) {
+                if ($team->image_path && Storage::disk('public')->exists($team->image_path)) {
+                    Storage::disk('public')->delete($team->image_path);
+                }
                 $imagePath = $request->file('image')->store('team', 'public');
             }
 
